@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VII Torneo de Pádel · Semana Santa 2026</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f6f9;color:#1a1a2e;min-height:100vh}
+  header{background:linear-gradient(135deg,#1A5276,#2E86C1);color:#fff;padding:1.25rem 1rem;text-align:center}
+  header h1{font-size:1.2rem;font-weight:600;letter-spacing:.02em}
+  header p{font-size:.8rem;opacity:.8;margin-top:.25rem}
+  .tabs{display:flex;background:#fff;border-bottom:1px solid #e0e0e0;overflow-x:auto}
+  .tab{flex:1;padding:.75rem .5rem;text-align:center;cursor:pointer;font-size:.8rem;font-weight:500;color:#666;border-bottom:3px solid transparent;white-space:nowrap;min-width:90px}
+  .tab.active{color:#1A5276;border-bottom-color:#1A5276}
+  .section{display:none;padding:1rem}
+  .section.active{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .card h3{font-size:.9rem;font-weight:600;color:#1A5276;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:2px solid #D6EAF8}
+  table{width:100%;border-collapse:collapse;font-size:.78rem}
+  th{text-align:center;padding:6px 4px;font-weight:600;color:#888;font-size:.7rem;border-bottom:1px solid #eee}
+  th:first-child,th:nth-child(2){text-align:left}
+  td{padding:7px 4px;border-bottom:1px solid #f5f5f5;text-align:center;color:#333}
+  td:first-child,td:nth-child(2){text-align:left}
+  tr:last-child td{border-bottom:none}
+  tr.top td{background:#EBF5FB}
+  .pos{color:#999;font-size:.75rem;width:20px}
+  .pts{font-weight:700;color:#1A5276}
+  .dif-pos{color:#1E8449;font-weight:600}
+  .dif-neg{color:#C0392B;font-weight:600}
+  .match-item{padding:.6rem 0;border-bottom:1px solid #f5f5f5}
+  .match-item:last-child{border-bottom:none}
+  .match-teams{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+  .team-name{font-size:.75rem;font-weight:500;flex:1}
+  .team-name.right{text-align:right}
+  .result-display{font-size:.85rem;font-weight:700;color:#1A5276;min-width:50px;text-align:center;background:#EBF5FB;padding:3px 8px;border-radius:6px}
+  .no-result{font-size:.75rem;color:#bbb;min-width:50px;text-align:center}
+  .badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:.7rem;font-weight:600}
+  .badge-w{background:#D5F5E3;color:#1E5631}
+  .badge-l{background:#FADBD8;color:#922B21}
+  .legend{font-size:.7rem;color:#999;margin-top:.75rem;line-height:1.6}
+  .loading{text-align:center;padding:2rem;color:#999;font-size:.85rem}
+  .admin-section{margin-top:1rem}
+  .admin-card{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1rem}
+  .admin-card h3{font-size:.9rem;font-weight:600;color:#1A5276;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:2px solid #D5F5E3}
+  .admin-match{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid #f5f5f5;flex-wrap:wrap}
+  .admin-match:last-child{border-bottom:none}
+  .admin-team{font-size:.75rem;flex:1;min-width:80px}
+  .admin-team.right{text-align:right}
+  .score-wrap{display:flex;align-items:center;gap:4px}
+  .score-wrap input{width:38px;text-align:center;padding:4px 2px;border:1.5px solid #d0d0d0;border-radius:6px;font-size:.85rem;font-weight:600;color:#1A5276;background:#f9f9f9}
+  .score-wrap input:focus{outline:none;border-color:#2E86C1;background:#fff}
+  .score-wrap span{color:#bbb;font-size:.8rem}
+  .save-btn{padding:4px 10px;background:#1A5276;color:#fff;border:none;border-radius:6px;font-size:.72rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .save-btn:hover{background:#2E86C1}
+  .save-btn.saved{background:#1E8449}
+  .admin-login{max-width:320px;margin:2rem auto;background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.1);text-align:center}
+  .admin-login h3{margin-bottom:1rem;color:#1A5276}
+  .admin-login input{width:100%;padding:.6rem;border:1.5px solid #ddd;border-radius:8px;font-size:.9rem;margin-bottom:.75rem;text-align:center;letter-spacing:.1em}
+  .admin-login input:focus{outline:none;border-color:#2E86C1}
+  .admin-login button{width:100%;padding:.65rem;background:#1A5276;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:.9rem}
+  .admin-login button:hover{background:#2E86C1}
+  .error-msg{color:#C0392B;font-size:.8rem;margin-top:.5rem}
+  .live-dot{display:inline-block;width:8px;height:8px;background:#27AE60;border-radius:50%;margin-right:5px;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .refreshing{color:#2E86C1;font-size:.72rem;margin-left:.5rem}
+  .sorteo-item{display:flex;align-items:center;gap:.5rem;padding:5px 0;border-bottom:1px solid #f5f5f5;font-size:.75rem}
+  .sorteo-item:last-child{border-bottom:none}
+  .sorteo-num{color:#bbb;font-size:.7rem;width:18px}
+  .sorteo-vs{color:#bbb;font-size:.7rem}
+  .sorteo-res{font-weight:700;color:#1A5276;font-size:.75rem;margin-left:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>VII Torneo de Pádel · Semana Santa 2026</h1>
+  <p><span class="live-dot"></span>Clasificación en directo · 2–5 abril 2026</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('clasi',this)">Clasificación</div>
+  <div class="tab" onclick="showTab('partidos',this)">Partidos</div>
+  <div class="tab" onclick="showTab('sorteo',this)">Sorteo</div>
+  <div class="tab" onclick="showTab('admin',this)">Admin</div>
+</div>
+
+<!-- CLASIFICACIÓN -->
+<div class="section active" id="tab-clasi">
+  <div id="clasi-loading" class="loading">Cargando clasificación...</div>
+  <div id="clasi-content" style="display:none">
+    <div class="grid">
+      <div class="card">
+        <h3>Grupo A</h3>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Pareja</th><th>PJ</th><th>PTS</th><th>+J</th><th>-J</th><th>DIF</th>
+          </tr></thead>
+          <tbody id="body-a"></tbody>
+        </table>
+        <div class="legend">PTS: victoria=3pts · derrota=1pt<br>Desempate: diferencia → juegos anotados → juegos recibidos</div>
+      </div>
+      <div class="card">
+        <h3>Grupo B</h3>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Pareja</th><th>PJ</th><th>PTS</th><th>+J</th><th>-J</th><th>DIF</th>
+          </tr></thead>
+          <tbody id="body-b"></tbody>
+        </table>
+        <div class="legend">Sombreado = clasificados para cuartos · Top 1 Grupo A pasa directo a semis</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PARTIDOS -->
+<div class="section" id="tab-partidos">
+  <div class="grid">
+    <div class="card">
+      <h3>Grupo A</h3>
+      <div id="matches-a"></div>
+    </div>
+    <div class="card">
+      <h3>Grupo B</h3>
+      <div id="matches-b"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SORTEO -->
+<div class="section" id="tab-sorteo">
+  <div class="grid">
+    <div class="card">
+      <h3>Grupo A — enfrentamientos</h3>
+      <div id="sorteo-a"></div>
+    </div>
+    <div class="card">
+      <h3>Grupo B — enfrentamientos</h3>
+      <div id="sorteo-b"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="section" id="tab-admin">
+  <div id="admin-login-wrap">
+    <div class="admin-login">
+      <h3>Acceso organizador</h3>
+      <input type="password" id="pwd-input" placeholder="Contraseña" onkeydown="if(event.key==='Enter')checkPwd()">
+      <button onclick="checkPwd()">Entrar</button>
+      <div class="error-msg" id="pwd-error"></div>
+    </div>
+  </div>
+  <div id="admin-panel" style="display:none">
+    <div class="grid admin-section">
+      <div class="admin-card">
+        <h3>Grupo A — meter resultados</h3>
+        <div id="admin-matches-a"></div>
+      </div>
+      <div class="admin-card">
+        <h3>Grupo B — meter resultados</h3>
+        <div id="admin-matches-b"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://sewfjqxkxfbdupzqejby.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNld2ZqcXhreGZiZHVwenFlamJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzNjA1MjUsImV4cCI6MjA4NzkzNjUyNX0.oM7NhDFzh31OgsoplnM3Ol1n3-RLjmHyZ4eefTuw7SY";
+const ADMIN_PWD = "padel2026";
+
+const GRUPOS = {
+  A: ["YOEL/RULO","CAPI/HORMIGA","IVÁN/JERO","HÉCTOR/JAIME","FIFO/MANOLÍN","ÁNGEL/LITOS","SAMIRA/ISRAEL"],
+  B: ["BRAÑAS/PABLO","PERICO/RUBÉN","MAJO/PEDRO","DAVID/ÁLEX","CELIA/EMILIO","LUIS/CARMEN","SALVA/JAVITO","JIMENA/LUCÍA"]
+};
+
+const PARTIDOS = {
+  A: [
+    ["CAPI/HORMIGA","ÁNGEL/LITOS"],["HÉCTOR/JAIME","SAMIRA/ISRAEL"],
+    ["CAPI/HORMIGA","IVÁN/JERO"],["ÁNGEL/LITOS","SAMIRA/ISRAEL"],
+    ["YOEL/RULO","IVÁN/JERO"],["HÉCTOR/JAIME","FIFO/MANOLÍN"],
+    ["CAPI/HORMIGA","SAMIRA/ISRAEL"],["IVÁN/JERO","FIFO/MANOLÍN"],
+    ["YOEL/RULO","ÁNGEL/LITOS"],["CAPI/HORMIGA","FIFO/MANOLÍN"],
+    ["YOEL/RULO","HÉCTOR/JAIME"],["IVÁN/JERO","SAMIRA/ISRAEL"],
+    ["HÉCTOR/JAIME","ÁNGEL/LITOS"],["YOEL/RULO","FIFO/MANOLÍN"]
+  ],
+  B: [
+    ["BRAÑAS/PABLO","DAVID/ÁLEX"],["PERICO/RUBÉN","JIMENA/LUCÍA"],
+    ["BRAÑAS/PABLO","CELIA/EMILIO"],["PERICO/RUBÉN","SALVA/JAVITO"],
+    ["DAVID/ÁLEX","CELIA/EMILIO"],["BRAÑAS/PABLO","LUIS/CARMEN"],
+    ["DAVID/ÁLEX","SALVA/JAVITO"],["PERICO/RUBÉN","CELIA/EMILIO"],
+    ["DAVID/ÁLEX","JIMENA/LUCÍA"],["MAJO/PEDRO","SALVA/JAVITO"],
+    ["PERICO/RUBÉN","LUIS/CARMEN"],["BRAÑAS/PABLO","MAJO/PEDRO"],
+    ["LUIS/CARMEN","JIMENA/LUCÍA"],["MAJO/PEDRO","CELIA/EMILIO"],
+    ["SALVA/JAVITO","JIMENA/LUCÍA"],["MAJO/PEDRO","LUIS/CARMEN"]
+  ]
+};
+
+let results = {};
+
+async function fetchResults() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/torneo_resultados?select=*`, {
+    headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}
+  });
+  const data = await r.json();
+  results = {};
+  data.forEach(row => {
+    results[row.id] = [row.juegos_local, row.juegos_visitante];
+  });
+}
+
+async function saveResult(grp, idx, jl, jv) {
+  const id = grp + "_" + idx;
+  const body = {id, grupo: grp, partido_idx: idx, juegos_local: jl, juegos_visitante: jv};
+  await fetch(`${SUPABASE_URL}/rest/v1/torneo_resultados`, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates"
+    },
+    body: JSON.stringify(body)
+  });
+  results[id] = [jl, jv];
+  renderAll();
+}
+
+function calcStandings(grp) {
+  const stats = {};
+  GRUPOS[grp].forEach(p => stats[p] = {pts:0,pj:0,jA:0,jR:0});
+  PARTIDOS[grp].forEach(([loc, vis], i) => {
+    const r = results[grp+"_"+i];
+    if (!r) return;
+    const [sl, sv] = r;
+    stats[loc].pj++; stats[vis].pj++;
+    stats[loc].jA += sl; stats[loc].jR += sv;
+    stats[vis].jA += sv; stats[vis].jR += sl;
+    if (sl > sv) { stats[loc].pts += 3; stats[vis].pts += 1; }
+    else if (sv > sl) { stats[vis].pts += 3; stats[loc].pts += 1; }
+    else { stats[loc].pts += 1; stats[vis].pts += 1; }
+  });
+  return Object.entries(stats).sort(([,a],[,b]) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    const dA = a.jA-a.jR, dB = b.jA-b.jR;
+    if (dB !== dA) return dB - dA;
+    if (b.jA !== a.jA) return b.jA - a.jA;
+    return a.jR - b.jR;
+  });
+}
+
+function renderStandings() {
+  document.getElementById("clasi-loading").style.display = "none";
+  document.getElementById("clasi-content").style.display = "block";
+  ["A","B"].forEach(grp => {
+    const s = calcStandings(grp);
+    const topN = grp === "A" ? 7 : 8;
+    document.getElementById("body-"+grp.toLowerCase()).innerHTML = s.map(([name, st], i) => {
+      const dif = st.jA - st.jR;
+      const dc = dif > 0 ? "dif-pos" : dif < 0 ? "dif-neg" : "";
+      const top = (grp==="A" && i<7) || (grp==="B" && i<8);
+      return `<tr class="${top&&i<(grp==="A"?7:8)?i<2?'top':'':''}" style="${i<2?'background:#EBF5FB':''}">
+        <td class="pos">${i+1}</td>
+        <td style="font-weight:${i===0?'600':'400'};font-size:.78rem">${name}</td>
+        <td>${st.pj}</td>
+        <td class="pts">${st.pts}</td>
+        <td style="color:#555">${st.jA}</td>
+        <td style="color:#555">${st.jR}</td>
+        <td class="${dc}">${dif>0?"+"+dif:dif}</td>
+      </tr>`;
+    }).join("");
+  });
+}
+
+function renderMatches() {
+  ["A","B"].forEach(grp => {
+    document.getElementById("matches-"+grp.toLowerCase()).innerHTML =
+      PARTIDOS[grp].map(([loc,vis],i) => {
+        const r = results[grp+"_"+i];
+        const resHtml = r
+          ? `<div class="result-display">${r[0]}–${r[1]}</div>`
+          : `<div class="no-result">vs</div>`;
+        return `<div class="match-item">
+          <div class="match-teams">
+            <span class="team-name">${loc}</span>
+            ${resHtml}
+            <span class="team-name right">${vis}</span>
+          </div>
+        </div>`;
+      }).join("");
+  });
+}
+
+function renderSorteo() {
+  ["A","B"].forEach(grp => {
+    document.getElementById("sorteo-"+grp.toLowerCase()).innerHTML =
+      PARTIDOS[grp].map(([loc,vis],i) => {
+        const r = results[grp+"_"+i];
+        return `<div class="sorteo-item">
+          <span class="sorteo-num">${i+1}</span>
+          <span style="flex:1;font-size:.75rem">${loc}</span>
+          <span class="sorteo-vs">vs</span>
+          <span style="flex:1;text-align:right;font-size:.75rem">${vis}</span>
+          ${r ? `<span class="sorteo-res">${r[0]}–${r[1]}</span>` : ""}
+        </div>`;
+      }).join("");
+  });
+}
+
+function renderAdminMatches() {
+  ["A","B"].forEach(grp => {
+    document.getElementById("admin-matches-"+grp.toLowerCase()).innerHTML =
+      PARTIDOS[grp].map(([loc,vis],i) => {
+        const r = results[grp+"_"+i] || ["",""];
+        return `<div class="admin-match">
+          <span class="admin-team">${loc}</span>
+          <div class="score-wrap">
+            <input type="number" min="0" max="99" value="${r[0]}" id="al_${grp}_${i}" placeholder="0">
+            <span>–</span>
+            <input type="number" min="0" max="99" value="${r[1]}" id="av_${grp}_${i}" placeholder="0">
+          </div>
+          <span class="admin-team right">${vis}</span>
+          <button class="save-btn" id="btn_${grp}_${i}" onclick="guardar('${grp}',${i})">Guardar</button>
+        </div>`;
+      }).join("");
+  });
+}
+
+async function guardar(grp, i) {
+  const btn = document.getElementById(`btn_${grp}_${i}`);
+  const jl = parseInt(document.getElementById(`al_${grp}_${i}`).value);
+  const jv = parseInt(document.getElementById(`av_${grp}_${i}`).value);
+  if (isNaN(jl) || isNaN(jv)) return;
+  btn.textContent = "...";
+  await saveResult(grp, i, jl, jv);
+  btn.textContent = "✓";
+  btn.classList.add("saved");
+  setTimeout(() => { btn.textContent = "Guardar"; btn.classList.remove("saved"); }, 1500);
+}
+
+function renderAll() {
+  renderStandings();
+  renderMatches();
+  renderSorteo();
+  if (document.getElementById("admin-panel").style.display !== "none") {
+    renderAdminMatches();
+  }
+}
+
+function checkPwd() {
+  const val = document.getElementById("pwd-input").value;
+  if (val === ADMIN_PWD) {
+    document.getElementById("admin-login-wrap").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+    renderAdminMatches();
+  } else {
+    document.getElementById("pwd-error").textContent = "Contraseña incorrecta";
+  }
+}
+
+function showTab(id, el) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  el.classList.add("active");
+}
+
+async function init() {
+  await fetchResults();
+  renderAll();
+  setInterval(async () => {
+    await fetchResults();
+    renderAll();
+  }, 30000);
+}
+
+init();
+</script>
+</body>
+</html>
